@@ -8,6 +8,8 @@
 #include "webpage.h"
 
 const int LED_PIN = 32;
+const int USB_OFF_PIN = 15;  // Connect to Pololu OFF pin
+const int USB_ON_PIN = 33;   // Connect to Pololu ON pin
 const char* AP_SSID = "ESP32-Setup";
 const char* AP_PASSWORD = "12345678";
 
@@ -24,6 +26,20 @@ const unsigned long SECONDS = 1000; // define a second
 bool ledState = false;
 unsigned long lastOnTime = 0;
 unsigned long ledTimeout = 60 * SECONDS;
+
+void turnUSBOn() {
+  digitalWrite(USB_ON_PIN, HIGH);   // Send pulse to turn ON
+  delay(10);                        // Brief pulse duration
+  digitalWrite(USB_ON_PIN, LOW);    // Return to low
+  Serial.println("USB switch ON");
+}
+
+void turnUSBOff() {
+  digitalWrite(USB_OFF_PIN, HIGH);  // Send pulse to turn OFF
+  delay(10);                        // Brief pulse duration
+  digitalWrite(USB_OFF_PIN, LOW);   // Return to low
+  Serial.println("USB switch OFF");
+}
 
 void setupAccessPoint() {
   WiFi.mode(WIFI_AP_STA);
@@ -110,13 +126,15 @@ void setupWebServer() {
   server.on("/on", [](){
     ledState = true;
     lastOnTime = millis();
-    digitalWrite(LED_PIN, HIGH);
+    // digitalWrite(LED_PIN, HIGH);
+    turnUSBOn();
     server.send(200, "application/json", "{\"led\":\"on\"}");
   });
   
   server.on("/off", [](){
     ledState = false;
-    digitalWrite(LED_PIN, LOW);
+    // digitalWrite(LED_PIN, LOW);
+    turnUSBOff();
     server.send(200, "application/json", "{\"led\":\"off\"}");
   });
   
@@ -125,7 +143,12 @@ void setupWebServer() {
 
 void setup() {
   Serial.begin(115200);
-  pinMode(LED_PIN, OUTPUT);
+  // pinMode(LED_PIN, OUTPUT);
+  pinMode(USB_OFF_PIN, OUTPUT);
+  pinMode(USB_ON_PIN, OUTPUT);
+  
+  // Initialize USB switch to OFF state
+  turnUSBOff();
   
   preferences.begin("wifi-config", false);
   
@@ -184,16 +207,18 @@ void loop() {
     }
     
     // Blink LED in config mode
-    digitalWrite(LED_PIN, HIGH);
+    // digitalWrite(LED_PIN, HIGH);
     delay(200);
-    digitalWrite(LED_PIN, LOW);
+    turnUSBOn();
+    // digitalWrite(LED_PIN, LOW);
     delay(200);
+    turnUSBOff();
   } else {
     // Normal operation - handle LED state and auto-off
     if (ledState && millis() - lastOnTime > ledTimeout) {
       ledState = false;
-      digitalWrite(LED_PIN, LOW);
-      Serial.println("LED auto-off after 10 seconds of inactivity");
+      turnUSBOff();
+      Serial.println("LED auto-off after 60 seconds of inactivity");
     }
     
     // Check WiFi connection

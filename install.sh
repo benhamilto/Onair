@@ -16,14 +16,26 @@ echo "Installing OnAir Zoom Monitor..."
 echo "Creating installation directory..."
 mkdir -p "$INSTALL_DIR"
 
-# Copy script to installation directory
-echo "Copying script..."
-cp "$SCRIPT_DIR/check_zoom_call.sh" "$INSTALL_DIR/"
-chmod +x "$INSTALL_DIR/check_zoom_call.sh"
+# Create virtual environment
+echo "Creating Python virtual environment..."
+python3 -m venv "$INSTALL_DIR/venv"
 
-# Create LaunchAgent plist with correct path
+# Install Python dependencies in virtual environment
+echo "Installing Python dependencies..."
+"$INSTALL_DIR/venv/bin/pip" install -r "$SCRIPT_DIR/requirements.txt"
+
+# Copy scripts to installation directory
+echo "Copying scripts..."
+cp "$SCRIPT_DIR/check_zoom_call.sh" "$INSTALL_DIR/"
+cp "$SCRIPT_DIR/ble_controller.py" "$INSTALL_DIR/"
+chmod +x "$INSTALL_DIR/check_zoom_call.sh"
+chmod +x "$INSTALL_DIR/ble_controller.py"
+
+# Create LaunchAgent plist with correct paths
 echo "Setting up LaunchAgent..."
-sed "s|__SCRIPT_PATH__|$INSTALL_DIR/check_zoom_call.sh|g" "$SCRIPT_DIR/$PLIST_NAME" > "$LAUNCHAGENTS_DIR/$PLIST_NAME"
+sed -e "s|__SCRIPT_PATH__|$INSTALL_DIR/check_zoom_call.sh|g" \
+    -e "s|__VENV_PYTHON__|$INSTALL_DIR/venv/bin/python|g" \
+    "$SCRIPT_DIR/$PLIST_NAME" > "$LAUNCHAGENTS_DIR/$PLIST_NAME"
 
 # Load the LaunchAgent
 echo "Loading LaunchAgent..."

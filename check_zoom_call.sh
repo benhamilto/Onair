@@ -1,6 +1,7 @@
 #!/bin/bash
 
 # Script to check if a Zoom call is ongoing on macOS
+# Communicates with nRF52832 OnAir Switch via Bluetooth Low Energy (BLE)
 # Returns exit code 0 if call is active, 1 if not active
 
 check_zoom_process() {
@@ -72,7 +73,10 @@ check_zoom_window() {
 
 trigger_led() {
     local action="$1"
-    curl -s "http://onair.local/$action" > /dev/null 2>&1
+    local script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    
+    # Use Python BLE controller with virtual environment
+    "$script_dir/venv/bin/python" "$script_dir/ble_controller.py" "$action" > /dev/null 2>&1
 }
 
 main() {
@@ -94,11 +98,11 @@ main() {
     fi
     
     if [ "$call_detected" = true ]; then
-        echo "Zoom call detected (method: $detection_method) - turning LED on"
+        echo "Zoom call detected (method: $detection_method) - sending BLE ON command"
         trigger_led "on"
         exit 0
     else
-        echo "No Zoom call detected - turning LED off"
+        echo "No Zoom call detected - sending BLE OFF command"
         trigger_led "off"
         exit 1
     fi

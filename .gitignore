@@ -5,6 +5,12 @@
 .vscode/launch.json
 .vscode/ipch/
 
+# Python virtual environment
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
 # Build artifacts
 .pioenvs
 .piolibdeps

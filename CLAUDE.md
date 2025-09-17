@@ -1,7 +1,7 @@
 # Project Details
 
 ## Hardware
-- **Board**: Adafruit ESP32 Feather
+- **Board**: Adafruit Feather nRF52832 (Bluefruit)
 - **Development Environment**: PlatformIO
 
 ## Development Environment
@@ -33,6 +33,6 @@ pio run --target clean
 - `include/` - Header files
 
 ## Notes
-- ESP32 Feather provides WiFi and Bluetooth capabilities
+- nRF52832 Feather provides Bluetooth Low Energy (BLE) capabilities
 - Built-in USB-to-serial converter for easy programming
 - 3.3V logic level
